@@ -17,15 +17,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Install system dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             python3 \
-            python3-pip \
-            python3-venv \
             git \
             unzip \
             zip \
@@ -33,24 +31,25 @@ jobs:
             wget
 
       - name: Build Vulpes APK
+        working-directory: android
+        shell: bash
         run: |
-          chmod +x android/build-apk.sh
-          cd android
-          ./build-apk.sh
+          set +o pipefail
+          chmod +x build-apk.sh
+          yes | ./build-apk.sh
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VulpesOS-Android-APK
           path: android/dist/*.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload build information
+      - name: Upload build logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VulpesOS-Build-Logs
           path: android/dist/*.txt
           if-no-files-found: ignore
-          
