@@ -1,0 +1,56 @@
+
+name: Build Vulpes OS Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3 \
+            python3-pip \
+            python3-venv \
+            git \
+            unzip \
+            zip \
+            curl \
+            wget
+
+      - name: Build Vulpes APK
+        run: |
+          chmod +x android/build-apk.sh
+          cd android
+          ./build-apk.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VulpesOS-Android-APK
+          path: android/dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build information
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VulpesOS-Build-Logs
+          path: android/dist/*.txt
+          if-no-files-found: ignore
+          
